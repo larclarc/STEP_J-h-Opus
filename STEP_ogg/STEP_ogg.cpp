@@ -86,7 +86,7 @@ STEP_API LPCTSTR WINAPI STEPGetPluginInfo(void)
     return _T("Version 1.00 Copyright (C) 2003-2005 haseta\r\n")
            _T("Version 1.02 Copyright (C) 2016 Kobarin\r\n")
            _T("OggVorbis/OggOpus形式をサポートしています\r\n")
-           _T("OggOpus は情報取得のみ対応(書き換えは未対応)となります");
+           _T("OggOpus tag reading/writing supported (single stream)");
 }
 
 STEP_API bool WINAPI STEPInit(UINT pID, LPCTSTR szPluginFolder)
@@ -142,9 +142,6 @@ STEP_API CONTROLTYPE WINAPI STEPGetControlType(UINT nFormat, COLUMNTYPE nColumn,
 {
     AFX_MANAGE_STATE(AfxGetStaticModuleState());
     if (!isEditSIF) return _NULL;
-    if(nFormat == nFileTypeOPUS){//情報取得のみの対応
-        return _NULL;
-    }
     switch (nColumn) {
     case COLUMN_TRACK_NAME:
     case COLUMN_ARTIST_NAME:

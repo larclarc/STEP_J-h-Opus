@@ -23,12 +23,27 @@ jobs:
           $vs = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.ATLMFC -property installationPath
           if (-not $vs) { throw 'Visual Studio 2022 with C++ and MFC was not found.' }
           Write-Host "Visual Studio 2022 with C++ and MFC: $vs"
+          Add-Content -Path $env:GITHUB_ENV -Value "STE_VS_ROOT=$vs"
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
         with:
           vs-version: '[17.0,18.0)'
           msbuild-architecture: x64
+
+      - name: Compile metadata writer tests
+        shell: cmd
+        run: |
+          call "%STE_VS_ROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /D_CRT_SECURE_NO_WARNINGS tests\opus_tag_writer_cli.cpp /Fo:"%RUNNER_TEMP%\opus_tag_writer_cli.obj" /Fe:"%RUNNER_TEMP%\opus_tag_writer_cli.exe"
+          if errorlevel 1 exit /b 1
+
+      - name: Test Opus metadata updates and audio preservation
+        shell: pwsh
+        run: |
+          python tests/test_opus_tag_writer.py "$env:RUNNER_TEMP\opus_tag_writer_cli.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build Release x64
         shell: pwsh
